@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Retrospectiva Amanda e Sérgio</title>
+<meta name="claude:search" content="Retrospectiva de um casal em formato de app de diário de filmes. Cada momento do relacionamento vira um filme com pôster, nota em estrelas verdes, curtida e crítica, num feed de atividade, num perfil com números e gráfico de notas, e numa página de filme com a carta como crítica. Visual escuro cinza-azulado de aplicativo de cinéfilo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A &amp; S">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14181c;--bar:#2c3440;--seg:#445566;--line:#262d36;--ink:#fff;--txt:#9ab;--txt2:#ccd6e0;--green:#00c030;--heart:#ff4d5e;--blue:#40bcf4;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Roboto,Arial,sans-serif;--serif:"Source Serif 4",Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#07090b;color:var(--txt);font:16px/1.45 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{position:relative;height:100%;max-width:470px;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:600px){.app{height:min(100%,920px);top:50%;transform:translateY(-50%);border-radius:22px;box-shadow:0 30px 80px #000c}}
+.view{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+.hd{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+.hd h1{margin:0 0 10px;text-align:center;color:var(--ink);font-size:17px;font-weight:700}
+.hd .logo{font-family:var(--serif);font-size:21px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bar);border-radius:8px;padding:2px}
+.seg button{min-height:36px;border-radius:6px;font-size:14px;color:var(--txt)}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--ink);font-weight:600}
+
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#445566;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{height:48px;display:grid;place-items:center;color:#c8d3de}
+.tabs button[aria-current=page]{color:var(--blue)}
+.tabs svg{width:24px;height:24px}
+.tabs .plus{color:var(--green)}
+
+.sec{padding:14px 16px 4px}
+.sec h2{margin:0 0 10px;color:var(--ink);font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.sec h2 small{color:var(--txt);font-weight:400;font-size:14px}
+.k{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt);margin:0 0 8px}
+
+.banner{margin:6px 16px 4px;padding:14px 44px 14px 14px;border-radius:8px;background:#c4323e;color:#fff;font-weight:600;position:relative;text-align:left;width:calc(100% - 32px);line-height:1.35}
+.banner small{display:block;font-weight:400;opacity:.9;margin-top:2px;font-size:14px}
+.banner svg{position:absolute;right:14px;top:50%;width:20px;height:20px;transform:translateY(-50%)}
+
+.row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row>button{flex:none;width:30%;scroll-snap-align:start;text-align:left}
+.post{position:relative;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;background:#1c2228}
+.pw{position:relative;border-radius:4px;overflow:hidden}
+.pw::after{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff2e;pointer-events:none}
+.mini{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:13px;color:var(--txt)}
+
+.st{display:inline-flex;gap:1px;vertical-align:middle}
+.st svg{width:13px;height:13px;fill:var(--green)}
+.hrt{width:13px;height:13px;fill:var(--heart);vertical-align:middle;flex:none}
+
+/* feed */
+.it{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #ffffff30}
+.it .who{display:flex;justify-content:space-between;font-size:14px}
+.it .who span:last-child{font-size:13px}
+.it h3{margin:2px 0 0;color:var(--ink);font-size:17px;font-weight:700}
+.it .body{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;margin-top:8px}
+.it .body p{margin:0;color:var(--txt2);font-size:15px}
+
+/* perfil */
+.prof{text-align:center;padding:18px 16px 6px}
+.prof .av{width:92px;height:92px;margin:0 auto;box-shadow:0 0 0 2px var(--bar)}
+.prof h2{margin:10px 0 0;color:var(--ink);font-size:21px}
+.prof p{margin:2px 0 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 16px 6px;border-block:1px solid var(--line)}
+.stats div{padding:12px 4px;text-align:center}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;color:var(--ink);font-size:20px}
+.stats span{font-size:13px;line-height:1.2;display:block}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g4 button,.g3 button{text-align:left}
+.more{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid var(--line);color:var(--txt2);font-size:16px}
+.histw{display:flex;align-items:flex-end;gap:8px}
+.hist{flex:1;display:flex;align-items:flex-end;gap:6px;height:84px}
+.hist i{flex:1;display:block;background:#456;border-radius:2px 2px 0 0}
+.hist i.top{background:#678}
+.histw .st svg{width:11px;height:11px}
+.cap{font-size:14px;margin:8px 0 0}
+.bar{margin-top:12px}
+.bar div{display:flex;justify-content:space-between;color:var(--txt2);font-size:15px}
+.bar i{display:block;height:8px;background:var(--bar);border-radius:4px;margin-top:5px;overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:4px;background:var(--green)}
+.rank{display:grid;grid-template-columns:22px 52px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.rank>span:first-child{color:var(--ink);font-weight:700;font-size:18px}
+.rank b{display:block;color:var(--ink)}
+.empty{text-align:center;padding:60px 24px;color:#678}
+.empty b{display:block;font-size:22px;color:#789}
+
+/* trilha */
+.track{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;background:var(--bar)}
+.track img{width:52px;height:52px;border-radius:4px;object-fit:cover}
+.track div{flex:1}
+.track b{display:block;color:var(--ink)}
+.track .pl{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.track .pl svg{width:18px;height:18px}
+.track a{font-size:14px;color:var(--blue);text-decoration:none}
+
+/* quiz */
+.quiz .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 14px;margin-top:8px;border-radius:8px;background:var(--bar);color:var(--txt2);text-align:left}
+.quiz .opt.no{opacity:.45}
+.quiz .opt.yes{background:#0f3d1f;color:var(--ink);box-shadow:inset 0 0 0 2px var(--green)}
+.quiz p{margin:10px 0 0;font-size:15px;color:var(--txt2)}
+
+/* página do filme */
+.film{position:absolute;inset:0;z-index:10;background:var(--bg);overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;padding-bottom:30px}
+.film.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.film .bd{position:relative;height:260px;overflow:hidden}
+.film .bd img{width:100%;height:100%;object-fit:cover}
+.film .bd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#14181c55 0%,transparent 35%,#14181c 100%)}
+.film .back{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:44px;height:44px;border-radius:50%;background:#0009;color:#fff;display:grid;place-items:center}
+.film .back svg{width:22px;height:22px}
+.film .hdr{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:16px;padding:0 16px;margin-top:-56px;position:relative;z-index:1}
+.film .hdr h2{font-family:var(--serif);color:var(--ink);font-size:30px;line-height:1.08;margin:28px 0 6px}
+.film .hdr p{margin:0;font-size:14px}
+.film .hdr p b{color:var(--txt2)}
+.film .tag{margin:18px 16px 0;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+.film .syn{margin:8px 16px 0;color:var(--txt2)}
+.film .pills{display:flex;flex-wrap:wrap;gap:6px;margin:14px 16px 0}
+.film .pills span{padding:4px 10px;border-radius:4px;background:var(--bar);font-size:13px;color:var(--txt2)}
+.rv{margin:18px 16px 0;padding:14px;border-radius:8px;background:#1b2128;border:1px solid var(--line)}
+.rv .who{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.rv .who b{color:var(--ink)}
+.rv .txt{margin-top:10px;color:var(--txt2);font-size:16px;line-height:1.55}
+.rv .txt p{margin:0 0 10px}
+.rv .sig{font-family:var(--serif);font-size:22px;color:var(--ink);margin-top:14px}
+.ph{border:1.5px dashed #567;border-radius:6px;padding:12px;color:#89a}
+
+/* sheet */
+.sheet{position:absolute;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end}
+.sheet>div{width:100%;background:#1f262e;border-radius:16px 16px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px));color:var(--txt2)}
+.sheet h3{margin:0;color:var(--ink);font-family:var(--serif);font-size:26px}
+.sheet .big{font-size:52px;font-weight:800;color:var(--ink);line-height:1;margin:14px 0 2px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:8px;background:var(--green);color:#fff;font-weight:700;margin-top:16px}
+.btn.gh{background:var(--bar);margin-top:8px}
+
+.ps{border-bottom:1px solid var(--line);padding:14px 0 16px}
+.ps .who{display:flex;align-items:center;gap:10px;padding:0 16px;font-size:14px}
+.ps .who b{color:var(--ink)}
+.ps .who span:last-child{margin-left:auto;font-size:13px}
+.ps img.ph2{width:100%;height:auto;max-height:70vh;object-fit:cover;margin-top:10px;background:#1c2228}
+.ps q{display:block;margin:12px 16px 0;font-family:var(--serif);font-size:24px;line-height:1.2;color:var(--ink);quotes:"\201C" "\201D"}
+.ps .lk{display:flex;align-items:center;gap:6px;margin:8px 16px 0;font-size:14px}
+.ps .lk .hrt{width:16px;height:16px}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{display:flex;gap:10px;align-items:center;padding:12px;border-radius:8px;background:var(--bar)}
+.badge svg{width:30px;height:30px;flex:none;fill:var(--green)}
+.badge b{display:block;color:var(--ink);font-size:15px;line-height:1.2}
+.badge span{font-size:13px;line-height:1.25;display:block}
+.nt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+.nt .ic{width:40px;height:40px;flex:none;border-radius:50%;background:var(--bar);display:grid;place-items:center}
+.nt .ic svg{width:20px;height:20px;fill:var(--heart)}
+.nt p{margin:0;flex:1;color:var(--txt2)}
+.nt p b{color:var(--ink)}
+.nt small{display:block;font-size:13px;color:var(--txt)}
+.nt .go{font-size:22px;color:var(--txt)}
+.inst{position:absolute;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:12px;background:#1f262e;box-shadow:0 12px 30px #000a;color:var(--txt2);font-size:14px;line-height:1.35}
+.inst img{width:44px;height:44px;border-radius:10px;flex:none}
+.inst b{color:var(--ink)}
+.inst p{margin:0;flex:1}
+.inst button{flex:none}
+.inst .ok{min-height:40px;padding:0 14px;border-radius:8px;background:var(--green);color:#fff;font-weight:700}
+.inst .x{width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--txt)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- INÍCIO -->
+  <section class="view" id="v-home">
+    <div class="hd"><h1 class="logo">Amanda &amp; Sérgio</h1>
+      <div class="seg" role="tablist"><button aria-selected="true">Filmes</button><button data-to="activity">Críticas</button><button data-to="profile" data-sub="lists">Listas</button><button data-to="profile">Perfil</button></div>
+    </div>
+    <button class="banner" data-film="nos">Sua retrospectiva 2026 chegou.<small>Toque aqui pra ver o filme de vocês.</small><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 5l7 7-7 7-1.4-1.4L13.2 12 7.6 6.4z"/></svg></button>
+    <div class="sec"><h2>Em alta este ano <small>5 filmes</small></h2><div class="row" id="popular"></div></div>
+    <div class="sec"><h2>Nossa trilha sonora</h2>
+      <div class="track"><img src="img/parque.webp" alt=""><div><b>Amados</b>um compilado de sentimentos<br><a href="https://open.spotify.com/playlist/0pSwKpvyDxMEqkLAXRQ2Qg" target="_blank" rel="noopener">Ouvir nossa playlist no Spotify</a></div><button class="pl" id="play" aria-label="Tocar a música" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIco" fill="currentColor" d="M7 4v16l13-8z"/></svg></button></div>
+    </div>
+    <div class="sec quiz"><h2>Pergunta rápida</h2>
+      <p class="k" style="margin:0">Em que dia tudo começou?</p>
+      <div id="opts">
+        <button class="opt" data-ok="0">24 de dezembro de 2022</button>
+        <button class="opt" data-ok="1">25 de dezembro de 2022</button>
+        <button class="opt" data-ok="0">1º de janeiro de 2023</button>
+      </div>
+      <p id="qres" aria-live="polite">Toque na resposta certa.</p>
+    </div>
+  </section>
+
+  <!-- ATIVIDADE -->
+  <section class="view" id="v-activity" hidden>
+    <div class="hd"><h1>Atividade</h1>
+      <div class="seg" role="tablist" id="segA"><button aria-selected="true" data-a="friends">Amados</button><button data-a="us">Nós</button><button data-a="in">Recebidas</button></div>
+    </div>
+    <div id="feed"></div>
+    <div id="us" hidden></div>
+    <div id="feedEmpty" hidden>
+      <div class="sec"><p class="k">Conquistas desbloqueadas</p><div class="badges" id="badges"></div></div>
+      <div class="sec"><p class="k">Recebidas este ano</p>
+        <div class="nt"><span class="ic"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></span><p><b>Sérgio</b> te mandou <b>amor</b><small id="ntAmor"></small></p></div>
+        <div class="nt"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c-2.5 3-6 4.5-6 9a6 6 0 0 0 12 0c0-4.5-3.5-6-6-9zm0 15a3 3 0 0 1-3-3c0-2 1.6-3 3-4.6 1.4 1.6 3 2.6 3 4.6a3 3 0 0 1-3 3z"/></svg></span><p><b>Sérgio</b> te deu <b>carinho</b><small>cafuné, beijo na testa e colo, sem limite de uso</small></p></div>
+        <button class="nt" data-sheet="next"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3zm4 5v2h2V9zm4 0v2h2V9zm4 0v2h2V9z"/></svg></span><p><b>Sérgio</b> puxou uma <b>conversa sobre o futuro</b><small>Toque pra ver a próxima estreia de vocês</small></p><span class="go">›</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFIL -->
+  <section class="view" id="v-profile" hidden>
+    <div class="hd"><h1>Amanda &amp; Sérgio</h1>
+      <div class="seg" role="tablist" id="segP"><button aria-selected="true" data-p="profile">Perfil</button><button data-p="films">Filmes</button><button data-p="lists">Listas</button><button data-p="watch">Watchlist</button></div>
+    </div>
+    <div data-pp="profile">
+      <div class="prof"><img class="av" src="img/familia.webp" alt="Amanda, Sérgio e o cachorrinho" style="object-position:50% 40%"><h2>Amanda &amp; Sérgio</h2><p>Em cartaz juntos desde 25 de dezembro de 2022</p></div>
+      <div class="stats" id="stats"></div>
+      <div class="sec"><p class="k">Filmes favoritos</p><div class="g4" id="favs"></div></div>
+      <div class="sec"><p class="k">Atividade recente</p><div class="g4" id="recent"></div>
+        <button class="more" data-to="activity">Mais atividade <span>›</span></button></div>
+      <div class="sec"><p class="k">Notas</p>
+        <div class="histw"><span class="st"><svg viewBox="0 0 24 24"><use href="#star"/></svg></span><div class="hist" id="hist"></div><span id="hist5"></span></div>
+        <p class="cap">Média 5,0. Nenhuma nota abaixo de cinco estrelas.</p>
+      </div>
+    </div>
+    <div data-pp="films" hidden><div class="sec"><div class="g3" id="allfilms"></div></div></div>
+    <div data-pp="lists" hidden>
+      <div class="sec"><p class="k">Gêneros mais assistidos</p><div id="genres"></div></div>
+      <div class="sec"><p class="k">Top momentos de 2026</p><div id="rank"></div></div>
+    </div>
+    <div data-pp="watch" hidden>
+      <div class="sec"><p class="k">Próximas estreias</p>
+        <div class="g3"><button data-sheet="next" aria-label="Próxima estreia: 4 anos"><div class="pw"><img class="post" src="img/parque.webp" alt="" style="object-position:50% 40%;filter:grayscale(1) brightness(.6)"></div><span class="mini">4 anos</span></button></div>
+        <p class="cap" id="wtxt"></p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Navegação">
+    <button data-to="home" aria-current="page" aria-label="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14v18H5zm2 2v14h2V5zm4 0v14h6V5z"/></svg></button>
+    <button data-to="activity" aria-label="Atividade"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></button>
+    <button class="plus" data-sheet="next" aria-label="Próxima estreia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M11 7h2v4h4v2h-4v4h-2v-4H7v-2h4z"/></svg></button>
+    <button data-film="nos" aria-label="O filme de vocês"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg></button>
+    <button data-to="profile" aria-label="Perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg></button>
+  </nav>
+
+  <!-- PÁGINA DO FILME -->
+  <article class="film" id="film" aria-hidden="true">
+    <button class="back" id="back" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15 5l-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <div class="bd"><img id="fBd" alt=""></div>
+    <div class="hdr"><div><h2 id="fT"></h2><p id="fY"></p></div><div class="pw"><img class="post" id="fP" alt=""></div></div>
+    <p class="tag" id="fTag"></p>
+    <p class="syn" id="fSyn"></p>
+    <div class="pills" id="fPills"></div>
+    <div class="rv"><div class="who"><img class="av" src="img/parque.webp" alt="" style="width:24px;height:24px"><span>Crítica de <b>Amanda</b></span><span id="fSt"></span><svg class="hrt" viewBox="0 0 24 24" aria-label="Curtido"><use href="#heart"/></svg></div><div class="txt" id="fRv"></div></div>
+  </article>
+
+  <div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h3 id="shT">Próxima estreia: 4 anos</h3>
+    <p class="big" id="shN"></p><p id="shL"></p>
+    <button class="btn" id="shOk">Adicionar à watchlist</button><button class="btn gh" id="shX">Fechar</button>
+  </div></div>
+</div>
+
+<template id="instT"><div class="inst" role="dialog" aria-label="Abrir como app"><img src="apple-touch-icon.png" alt=""><p></p><button class="ok" hidden>Instalar</button><button class="x" aria-label="Fechar">×</button></div></template>
+<template id="letter">
+<p>Eu sei que você vive dizendo que eu tenho um coração gigante, mas, admito, eu sempre fui um pouco egoísta. Nunca fui de dividir muita coisa e sempre fui meio possessiva com as minhas coisinhas.</p>
+<p>Até que eu conheci você. E me deu vontade de dividir a minha vida inteira, sabia?</p>
+<p>Serjo, você é o amor da minha vida. Eu amo a gente, amo a nossa vida, mas nada se compara ao que eu sinto por você, simplesmente por você ser você.</p>
+<p>Eu amo te ver vivendo e fazendo as suas coisinhas de Serjo.</p>
+<p>Amo quando a gente tá no carro, você vê alguma coisa no celular e começa a rir porque apareceu um vídeo de IA de cachorro fazendo coisa de gente.</p>
+<p>Amo quando você vê um filme que gosta muito e depois assiste a todos os vídeos que existem no YouTube sobre ele.</p>
+<p>Amo quando você odeia e fala mal do capitalismo.</p>
+<p>Amo quando você joga o seu joguinho e, mesmo eu estando em outro cômodo, te escuto falando sozinho e dou um risinho.</p>
+<p>Amo quando você fica muito feliz com alguma coisa e faz aquele negocinho muito fofo com o ombro.</p>
+<p>Eu amo tudo em você.</p>
+<p>Obrigada por me amar de volta.</p>
+<p class="sig">Amanda</p>
+</template>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></symbol>
+</svg>
+<audio id="aud" src="musica.mp3" preload="none" loop></audio>
+
+<script>
+{
+const START=[2022,12,25];
+const FILMS=[
+  {id:"encontro",img:"encontro",fit:"contain",title:"O Encontro",tag:"e foi assim que a gente se conheceu",rev:"Elenco cheio de amigos, mas o roteiro mudou ali. Começo perfeito.",genres:["Comédia","Romance"],alt:"Duas fotos instantâneas de um grupo de amigos sorrindo numa selfie"},
+  {id:"primavera",img:"parque",pos:"50% 40%",title:"Primavera",tag:"e eu me apaixonei cada vez mais por vc",rev:"Daqueles filmes que ficam melhores a cada vez que a gente assiste.",genres:["Romance"],alt:"Sérgio dá um beijo na bochecha da Amanda, que usa um boné jeans, num parque ensolarado"},
+  {id:"lar",img:"sofa",pos:"52% 50%",title:"Lar, Doce Lar",tag:"começamos a construir a nossa vida",rev:"Sofá, risada e você. O cenário mais bonito que eu já vi.",genres:["Romance","Drama"],alt:"Sérgio beija a bochecha da Amanda no sofá de casa"},
+  {id:"aovivo",img:"show",pos:"52% 50%",title:"Realizando Sonhos",tag:"realizando sonhos juntos",rev:"Gritei, pulei, fiz careta. Assistiria de novo amanhã.",genres:["Aventura","Comédia"],alt:"Selfie do casal fazendo careta e sinal de joinha no meio de uma plateia"},
+  {id:"familia",img:"familia",pos:"50% 45%",title:"Família",tag:"e criando a nossa familinha",rev:"O elenco ganhou um integrante de quatro patas, que roubou todas as cenas.",genres:["Família","Comédia"],alt:"Selfie do casal com o cachorrinho preto entre os dois"}
+];
+const NOS={id:"nos",img:"nos5",pos:"50% 75%",title:"Amanda & Sérgio",tag:"uma história de amor em cartaz desde o Natal",genres:["Drama","Romance","Comédia","Aventura"],letter:true,alt:"Sérgio beija a testa da Amanda dentro de uma galeria com teto pintado"};
+const US=[
+  {img:"nos3",pos:"60% 50%",date:"22 fev 2026",q:"te amo 12",likes:"12 curtidas",alt:"Amanda encosta a cabeça no ombro do Sérgio numa lanchonete, de madrugada"},
+  {img:"nos1",pos:"45% 50%",date:"30 jan 2026",q:"amor da minha vida, minha privada entupida",alt:"O casal na rua à noite, Amanda mostrando a língua"},
+  {img:"nos4",pos:"50% 50%",q:"meu potinho de cocô",alt:"O casal numa festa, rindo e com as mãos abertas perto do rosto"},
+  {img:"nos5",pos:"50% 80%",q:"pãozinho",alt:"Sérgio beija a testa da Amanda dentro de uma galeria com teto pintado"},
+  {img:"nos6",pos:"50% 50%",q:"quando eu faço a coxinha",alt:"Sérgio de boné verde sorrindo ao lado da Amanda, que olha de lado"},
+  {img:"nos2",pos:"55% 50%",q:"coisecas",alt:"Selfie no espelho da academia, Amanda mostrando a língua atrás do Sérgio"}
+];
+const GENRES=[["Drama",100],["Romance",100],["Gracinhas",86],["Aventura",64]];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stars=n=>`<span class="st" aria-label="${n} estrelas">${'<svg viewBox="0 0 24 24"><use href="#star"/></svg>'.repeat(n)}</span>`;
+const heart='<svg class="hrt" viewBox="0 0 24 24" aria-label="Curtido"><use href="#heart"/></svg>';
+const sty=f=>`${f.fit?'object-fit:'+f.fit+';':''}${f.pos?'object-position:'+f.pos:''}`;
+const poster=(f,extra='')=>`<button data-film="${f.id}" aria-label="${esc(f.title)}"><div class="pw"><img class="post" src="img/${f.img}.webp" alt="" style="${sty(f)}"></div>${extra}</button>`;
+
+// números
+const now=new Date(),T=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),S=Date.UTC(START[0],START[1]-1,START[2]);
+const days=Math.round((T-S)/864e5);
+let weekends=0;for(let t=S;t<=T;t+=864e5)if(new Date(t).getUTCDay()===6)weekends++;
+const nf=n=>new Intl.NumberFormat('pt-BR').format(n);
+const ny=now.getFullYear()+(T>Date.UTC(now.getFullYear(),11,25)?1:0),left=Math.round((Date.UTC(ny,11,25)-T)/864e5),anos=ny-START[0];
+NOS.year=`${START[0]} · ${nf(days)} dias`;
+NOS.syn=`Dois protagonistas, ${nf(days)} dias em cartaz, ${nf(weekends)} fins de semana e o nosso primeiro cafofo. Trilha sonora: Amados, um compilado de sentimentos.`;
+
+// início
+$('#popular').innerHTML=FILMS.map(f=>poster(f,`<span class="mini">${stars(5)} ${heart}</span>`)).join('');
+
+// atividade
+$('#feed').innerHTML=[...FILMS].reverse().map((f,i)=>`<button class="it" data-film="${f.id}"><img class="av" src="img/parque.webp" alt=""><div><div class="who"><span>Amanda assistiu</span><span>filme ${FILMS.length-i}</span></div><h3>${esc(f.title)}</h3><span class="mini">${stars(5)} ${heart}</span><div class="body"><div class="pw"><img class="post" src="img/${f.img}.webp" alt="" style="${sty(f)}"></div><p>${esc(f.rev)}</p></div></div></button>`).join('');
+$$('#segA button').forEach(b=>b.addEventListener('click',()=>{
+  seg(b.dataset.a);
+}));
+function seg(a){
+  $$('#segA button').forEach(x=>x.setAttribute('aria-selected',x.dataset.a===a));
+  $('#feed').hidden=a!=='friends';$('#us').hidden=a!=='us';$('#feedEmpty').hidden=a!=='in';
+}
+$('#us').innerHTML=US.map(u=>`<article class="ps"><div class="who"><img class="av" src="img/familia.webp" alt="" style="object-position:50% 40%"><span><b>Amanda &amp; Sérgio</b> postaram</span><span>${esc(u.date||'')}</span></div><img class="ph2" src="img/${u.img}.webp" alt="${esc(u.alt)}" style="object-position:${u.pos||'50% 50%'}" loading="lazy">${u.q?`<q>${esc(u.q)}</q>`:''}<div class="lk">${heart}${esc(u.likes||'Curtido por Sérgio')}</div></article>`).join('');
+
+// perfil
+$('#stats').innerHTML=[[nf(days),'dias juntos'],[nf(weekends),'fins de semana'],[Math.round(days/29.53),'luas cheias'],[1,'primeiro cafofo']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+$('#favs').innerHTML=[NOS,FILMS[1],FILMS[2],FILMS[3]].map(f=>poster(f)).join('');
+$('#recent').innerHTML=US.filter(u=>u.img!==NOS.img).slice(0,4).map(u=>`<button data-to="activity" data-sub="us" aria-label="Ver posts de vocês"><div class="pw"><img class="post" src="img/${u.img}.webp" alt="" style="object-position:${u.pos}"></div></button>`).join('');
+$('#hist').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i===9?'top':''}" style="height:${i===9?100:4}%"></i>`).join('');
+$('#hist5').innerHTML=stars(5);
+$('#allfilms').innerHTML=[NOS,...FILMS].map(f=>poster(f,`<span class="mini">${stars(5)} ${heart}</span>`)).join('');
+$('#genres').innerHTML=GENRES.map(([g,w])=>`<div class="bar"><div>${g}<span>${w}%</span></div><i><b style="width:${w}%"></b></i></div>`).join('');
+$('#rank').innerHTML=FILMS.map((f,i)=>`<button class="rank" data-film="${f.id}"><span>${i+1}</span><div class="pw"><img class="post" src="img/${f.img}.webp" alt="" style="${sty(f)}"></div><div><b>${esc(f.title)}</b>${stars(5)}</div></button>`).join('');
+const trophy='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V7zm12 0h-1v2c0 .3 0 .5-.1.8A2 2 0 0 0 18 8z"/></svg>';
+$('#badges').innerHTML=[
+  [nf(Math.floor(days/1000)*1000)+' dias','juntos, e contando'],
+  ['Nosso primeiro cafofo','o cenário favorito de todos os filmes'],
+  ['5 filmes','5 estrelas cada um'],
+  ['Família','ganhou um integrante de quatro patas']
+].map(([b,t])=>`<div class="badge">${trophy}<div><b>${b}</b><span>${t}</span></div></div>`).join('');
+$('#ntAmor').textContent='todos os dias';
+$('#wtxt').textContent=left===0?'Hoje é a estreia. Feliz aniversário de namoro!':`Estreia em 25 de dezembro de ${ny}. Faltam ${left} dias.`;
+$$('#segP button').forEach(b=>b.addEventListener('click',()=>sub(b.dataset.p)));
+function sub(p){$$('#segP button').forEach(x=>x.setAttribute('aria-selected',x.dataset.p===p));$$('[data-pp]').forEach(d=>d.hidden=d.dataset.pp!==p);$('#v-profile').scrollTop=0}
+
+// navegação
+function go(v,s){
+  ['home','activity','profile'].forEach(n=>$('#v-'+n).hidden=n!==v);
+  $$('.tabs [data-to]').forEach(b=>b.dataset.to===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(v==='profile')sub(s||'profile');
+  if(v==='activity')seg(s||'friends');
+  $('#v-'+v).scrollTop=0;
+}
+const film=$('#film');
+function open(id){
+  const f=id==='nos'?NOS:FILMS.find(x=>x.id===id);if(!f)return;
+  for(const k of['fBd','fP']){const im=$('#'+k);im.src=`img/${f.img}.webp`;im.style.cssText=sty(f)}
+  $('#fP').alt=f.alt;
+  $('#fT').textContent=f.title;
+  $('#fY').innerHTML=`${esc(f.year||'Filme '+(FILMS.indexOf(f)+1)+' de '+FILMS.length)} · Dirigido por <b>Amanda &amp; Sérgio</b>`;
+  $('#fTag').textContent=f.tag;
+  $('#fSyn').textContent=f.syn||'';$('#fSyn').hidden=!f.syn;
+  $('#fPills').innerHTML=f.genres.map(g=>`<span>${esc(g)}</span>`).join('');
+  $('#fSt').innerHTML=stars(5);
+  $('#fRv').innerHTML=f.letter?$('#letter').innerHTML:`<p>${esc(f.rev)}</p>`;
+  film.classList.add('open');film.setAttribute('aria-hidden','false');film.scrollTop=0;
+}
+function close(){film.classList.remove('open');film.setAttribute('aria-hidden','true')}
+document.addEventListener('click',e=>{
+  const fb=e.target.closest('[data-film]');if(fb){open(fb.dataset.film);return}
+  const sh=e.target.closest('[data-sheet]');if(sh){openSheet();return}
+  const t=e.target.closest('[data-to]');if(t){close();go(t.dataset.to,t.dataset.sub)}
+});
+$('#back').addEventListener('click',close);
+addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('#sheet').hidden=true}});
+
+// próxima estreia
+function openSheet(){
+  $('#shN').textContent=left===0?'Hoje!':`${left} dias`;
+  $('#shL').textContent=left===0?`Feliz ${anos} anos de namoro.`:`até 25 de dezembro de ${ny}, quando vocês completam ${anos} anos. Que venham os próximos.`;
+  $('#shOk').textContent='Adicionar à watchlist';$('#sheet').hidden=false;
+}
+$('#shOk').addEventListener('click',()=>{$('#shOk').textContent='Na watchlist pra sempre'});
+$('#shX').addEventListener('click',()=>$('#sheet').hidden=true);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
+
+// quiz
+const opts=$$('#opts .opt');
+opts.forEach(o=>o.addEventListener('click',()=>{
+  if(o.dataset.ok==='1'){opts.forEach(x=>x.classList.toggle('no',x!==o));o.classList.add('yes');$('#qres').textContent='Acertou em cheio. Foi no Natal de 2022, o melhor presente que já ganhamos.'}
+  else{o.classList.add('no');$('#qres').textContent='Quase! Tenta de novo.'}
+}));
+
+// abrir como app: dica de "adicionar à tela de início"
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let seen=false;try{seen=localStorage.getItem('as-inst')==='1'}catch(e){}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),android=/android/i.test(navigator.userAgent);
+  let deferred=null;
+  const show=()=>{
+    if(standalone||seen||$('.inst')||!(ios||android)||window.top!==window)return;
+    $('#app').append($('#instT').content.firstElementChild.cloneNode(true));
+    const box=$('.inst'),ok=box.querySelector('.ok');
+    box.querySelector('p').innerHTML=ios
+      ?'<b>Abra como app:</b> toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.'
+      :'<b>Abra como app:</b> toque em Instalar, ou no menu ⋮ e depois em <b>Adicionar à tela inicial</b>.';
+    if(deferred)ok.hidden=false;
+    ok.addEventListener('click',async()=>{deferred?.prompt();deferred=null;box.remove()});
+    box.querySelector('.x').addEventListener('click',()=>{box.remove();try{localStorage.setItem('as-inst','1')}catch(e){}});
+  };
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('.inst .ok')?.removeAttribute('hidden')});
+  setTimeout(show,2500);
+}
+
+// música (só aparece o botão se existir musica.mp3)
+const aud=$('#aud');
+fetch('musica.mp3',{method:'HEAD'}).then(r=>{$('#play').hidden=!r.ok}).catch(()=>{});
+$('#play').addEventListener('click',()=>{
+  const ico=$('#playIco');
+  if(aud.paused)aud.play().then(()=>ico.setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z')).catch(()=>{});
+  else{aud.pause();ico.setAttribute('d','M7 4v16l13-8z')}
+});
+}
+</script>
+</body>
+</html>
